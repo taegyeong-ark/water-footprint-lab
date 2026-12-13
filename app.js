@@ -229,9 +229,9 @@ function renderScenarioTable(tbody, results) {
       (r) => `
       <tr>
         <td>${r.scenario}</td>
-        <td>${r.D.toFixed(1)}</td>
-        <td>${r.I.toFixed(1)}</td>
-        <td><strong>${r.T.toFixed(1)}</strong></td>
+        <td>${r.D.toFixed(2)}</td>
+        <td>${r.I.toFixed(2)}</td>
+        <td><strong>${r.T.toFixed(2)}</strong></td>
       </tr>`
     )
     .join("");
@@ -239,30 +239,42 @@ function renderScenarioTable(tbody, results) {
 
 function renderScenarioChart(chartEl, results) {
   const maxT = Math.max(...results.map((r) => r.T), 1);
-  const yMax = Math.ceil(maxT / 20) * 20;
+  const step = Math.ceil(maxT / 2 / 10) * 10 || 50;
+  const yMax = step * 3;
+  const ticks = [0, step, step * 2, yMax];
 
   chartEl.innerHTML = `
-    <div class="y-ticks">
-      <span>${yMax}</span>
-      <span>${(yMax * 0.5).toFixed(0)}</span>
-      <span>0</span>
+    <div class="chart-plot-row">
+      <div class="y-axis-col">
+        ${ticks
+          .map((t) => `<span class="y-tick" style="bottom: ${(t / yMax) * 100}%">${t}</span>`)
+          .join("")}
+      </div>
+      <div class="plot-area">
+        ${ticks
+          .filter((t) => t > 0)
+          .map((t) => `<div class="grid-line" style="bottom: ${(t / yMax) * 100}%"></div>`)
+          .join("")}
+        <div class="bars-layer">
+          ${results
+            .map((r) => {
+              const dPct = (r.D / yMax) * 100;
+              const iPct = (r.I / yMax) * 100;
+              const iLabel = r.I > 0 && iPct >= 9 ? r.I.toFixed(2) : "";
+              const dLabel = r.D > 0 && dPct >= 9 ? r.D.toFixed(2) : "";
+              return `
+                <div class="bar-col">
+                  <div class="bar-total">T ${r.T.toFixed(2)}</div>
+                  <div class="bar-seg indirect" style="height: ${iPct}%" title="간접 소비 I: ${r.I.toFixed(2)} m³/일">${iLabel}</div>
+                  <div class="bar-seg direct" style="height: ${dPct}%" title="직접 소비 D: ${r.D.toFixed(2)} m³/일">${dLabel}</div>
+                </div>`;
+            })
+            .join("")}
+        </div>
+      </div>
     </div>
-    <div class="bars-area">
-      ${results
-        .map((r) => {
-          const dPct = (r.D / yMax) * 100;
-          const iPct = (r.I / yMax) * 100;
-          return `
-            <div class="bar-group">
-              <div class="bar-total">${r.T.toFixed(1)}</div>
-              <div class="bar-track">
-                <div class="bar-seg indirect" style="height: ${iPct}%" title="간접 소비 I: ${r.I.toFixed(1)} m³/일"></div>
-                <div class="bar-seg direct" style="height: ${dPct}%" title="직접 소비 D: ${r.D.toFixed(1)} m³/일"></div>
-              </div>
-              <div class="bar-label">${r.scenario}</div>
-            </div>`;
-        })
-        .join("")}
+    <div class="x-labels-row">
+      ${results.map((r) => `<div class="x-label">${r.scenario}</div>`).join("")}
     </div>
   `;
 }
