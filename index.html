@@ -115,6 +115,40 @@
         </form>
         <details class="disclosure"><summary>공시 소비량 확인</summary><p><strong id="reported-consumption">16,566</strong>천 m³/년 · 수자원 공시의 ‘국내’ 행, ‘2025’ 열</p></details>
       </section>
+      <details class="disclosure"><summary>공시 소비량 확인</summary><p><strong id="reported-consumption">16,566</strong>천 m³/년 · 수자원 공시의 ‘국내’ 행, ‘2025’ 열</p></details>
+      </section> <!-- 117번째 줄 -->
+
+      <!-- 👇 여기(117~118번째 줄 사이)에 붙여넣기 -->
+      <section id="scenario-section" class="card scenario-card" aria-labelledby="scenario-title">
+        <h2 id="scenario-title">반도체 물발자국 시나리오 계산기</h2>
+        <p class="subtext">공장 직접 소비(D)와 구매 전력에 따른 간접 소비(I)를 비교합니다.</p>
+        <p id="scenario-error" class="field-error" role="alert" hidden></p>
+
+        <table id="scenario-table">
+          <thead>
+            <tr>
+              <th>시나리오</th>
+              <th>직접 소비 D (m³/일)</th>
+              <th>간접 소비 I (m³/일)</th>
+              <th>합계 T (m³/일)</th>
+            </tr>
+          </thead>
+          <tbody id="scenario-tbody"></tbody>
+        </table>
+
+        <div class="chart-wrapper">
+          <div class="y-axis-label">단위: m³/일</div>
+          <div id="scenario-chart" class="stacked-chart"></div>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="swatch direct"></i>직접 소비 D</span>
+            <span class="legend-item"><i class="swatch indirect"></i>간접 소비 I</span>
+          </div>
+        </div>
+      </section>
+      <!-- 👆 여기까지 -->
+
+    </section> <!-- 118번째 줄 -->
+  </main>
     </section>
   </main>
 </body>
