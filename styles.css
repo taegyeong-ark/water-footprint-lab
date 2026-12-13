@@ -144,3 +144,30 @@ summary { padding: 11px 0; font-weight: 650; }
 @media (prefers-reduced-motion: no-preference) {
   .proportion i { transition: width .22s ease; }
 }
+
+.scenario-card { margin-top: 24px; }
+.error-msg { color: #c62828; font-weight: 600; background: #ffebee; padding: 10px 12px; border-radius: 6px; }
+
+#scenario-table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; }
+#scenario-table th, #scenario-table td { border: 1px solid #d0d7de; padding: 8px 10px; text-align: right; }
+#scenario-table th:first-child, #scenario-table td:first-child { text-align: left; }
+
+.chart-wrapper { margin-top: 16px; }
+.y-axis-label { font-size: 12px; color: #555; margin-bottom: 6px; }
+
+.stacked-chart { display: flex; align-items: stretch; gap: 12px; height: 220px; }
+.y-ticks { display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; color: #555; padding-bottom: 24px; text-align: right; min-width: 32px; }
+
+.bars-area { display: flex; flex: 1; justify-content: space-around; align-items: flex-end; border-left: 1px solid #888; border-bottom: 1px solid #888; padding: 0 16px; }
+.bar-group { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; width: 72px; }
+.bar-total { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.bar-track { width: 44px; height: 180px; display: flex; flex-direction: column; justify-content: flex-end; }
+.bar-seg.direct { background-color: #2563eb; }
+.bar-seg.indirect { background-color: #60a5fa; }
+.bar-label { font-size: 13px; margin-top: 6px; height: 18px; }
+
+.chart-legend { display: flex; gap: 16px; margin-top: 12px; font-size: 13px; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.swatch.direct { background-color: #2563eb; }
+.swatch.indirect { background-color: #60a5fa; }
