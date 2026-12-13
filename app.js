@@ -209,3 +209,99 @@ byId("product-select").addEventListener("change", showProduct);
 byId("quantity").addEventListener("input", showProduct);
 loadFoods();
 loadProducts();
+const scenarioColumns = ["scenario", "direct_m3_day", "power_kwh_day", "water_l_kwh"];
+
+function parseScenarioNumber(raw, fieldName, rowIndex) {
+  const text = raw === undefined || raw === null ? "" : String(raw).trim();
+  if (text === "") {
+    throw new Error(`${rowIndex}번째 행의 ${fieldName} 값이 비어 있습니다.`);
+  }
+  const num = Number(text);
+  if (!Number.isFinite(num) || num < 0) {
+    throw new Error(`${rowIndex}번째 행의 ${fieldName} 값은 0 이상의 숫자여야 합니다.`);
+  }
+  return num;
+}
+
+function renderScenarioTable(tbody, results) {
+  tbody.innerHTML = results
+    .map(
+      (r) => `
+      <tr>
+        <td>${r.scenario}</td>
+        <td>${r.D.toFixed(1)}</td>
+        <td>${r.I.toFixed(1)}</td>
+        <td><strong>${r.T.toFixed(1)}</strong></td>
+      </tr>`
+    )
+    .join("");
+}
+
+function renderScenarioChart(chartEl, results) {
+  const maxT = Math.max(...results.map((r) => r.T), 1);
+  const yMax = Math.ceil(maxT / 20) * 20;
+
+  chartEl.innerHTML = `
+    <div class="y-ticks">
+      <span>${yMax}</span>
+      <span>${(yMax * 0.5).toFixed(0)}</span>
+      <span>0</span>
+    </div>
+    <div class="bars-area">
+      ${results
+        .map((r) => {
+          const dPct = (r.D / yMax) * 100;
+          const iPct = (r.I / yMax) * 100;
+          return `
+            <div class="bar-group">
+              <div class="bar-total">${r.T.toFixed(1)}</div>
+              <div class="bar-track">
+                <div class="bar-seg indirect" style="height: ${iPct}%" title="간접 소비 I: ${r.I.toFixed(1)} m³/일"></div>
+                <div class="bar-seg direct" style="height: ${dPct}%" title="직접 소비 D: ${r.D.toFixed(1)} m³/일"></div>
+              </div>
+              <div class="bar-label">${r.scenario}</div>
+            </div>`;
+        })
+        .join("")}
+    </div>
+  `;
+}
+
+async function loadScenarios() {
+  const errorEl = byId("scenario-error");
+  const tbody = byId("scenario-tbody");
+  const chartEl = byId("scenario-chart");
+  if (!errorEl || !tbody || !chartEl) return;
+
+  try {
+    const raw = await readTable("./data/scenarios.csv", scenarioColumns);
+    if (raw.length === 0) {
+      throw new Error("시나리오 데이터가 비어 있습니다.");
+    }
+
+    const results = raw.map((row, idx) => {
+      const scenario = (row.scenario ?? "").trim();
+      if (!scenario) {
+        throw new Error(`${idx + 1}번째 행의 시나리오 이름이 비어 있습니다.`);
+      }
+      const D = parseScenarioNumber(row.direct_m3_day, "공장 직접 소비(D)", idx + 1);
+      const E = parseScenarioNumber(row.power_kwh_day, "구매 전력(E)", idx + 1);
+      const c = parseScenarioNumber(row.water_l_kwh, "전력 물 소비계수(c)", idx + 1);
+      const I = (E * c) / 1000;
+      const T = D + I;
+      return { scenario, D, I, T };
+    });
+
+    errorEl.hidden = true;
+    errorEl.textContent = "";
+    renderScenarioTable(tbody, results);
+    renderScenarioChart(chartEl, results);
+  } catch (error) {
+    tbody.innerHTML = "";
+    chartEl.innerHTML = "";
+    errorEl.textContent = "입력 오류: " + error.message;
+    errorEl.hidden = false;
+  }
+}
+
+loadScenarios();
